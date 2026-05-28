@@ -1,0 +1,17 @@
+name: production-policy
+version: "2026-05-28"
+description: Example Microsoft AGT policy metadata mapped into Contro1 policy_context.
+
+rules:
+  - id: require-approval-for-send-email
+    action: send_email
+    environment: production
+    enforcement: require_approval
+    reason: Outbound customer email requires human approval.
+    contro1:
+      risk_level: high
+      approval_comment_required: true
+      routing:
+        required_role: support-manager
+        priority: urgent
+        sla_minutes: 10
