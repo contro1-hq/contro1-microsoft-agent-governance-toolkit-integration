@@ -24,6 +24,16 @@ MCP can help inspect and implement integration code, but production approvals mu
 - `docs/policy-context-mapping.md` - field mapping reference.
 - `skills/contro1-microsoft-agent-governance-toolkit-integration.md` - coding-agent skill for implementing the bridge.
 
+## Coding-agent skill
+
+Copy this skill link into your code agent to inspect both your Microsoft AGT setup and the Contro1 API integration path:
+
+```text
+https://raw.githubusercontent.com/contro1-hq/contro1-microsoft-agent-governance-toolkit-integration/main/skills/contro1-microsoft-agent-governance-toolkit-integration.md
+```
+
+The skill instructs the agent to read the official Microsoft AGT repo, inspect your local AGT policy evaluation points, add a thin Contro1 bridge for `require_approval`, and implement signed webhook resume handling that fails closed.
+
 ## Environment
 
 Copy `.env.example` and set:
