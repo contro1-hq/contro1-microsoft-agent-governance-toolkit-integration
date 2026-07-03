@@ -26,4 +26,4 @@ Contro1:
 8. Contro1 sends a signed webhook.
 9. The runtime verifies the signature and resumes only on approved status.
 
-Production approvals must use the Contro1 API and signed webhooks. MCP is for implementation assistance, not approval transport.
+Production approvals must use the Contro1 API and signed webhooks.

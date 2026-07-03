@@ -11,7 +11,7 @@ Use Microsoft Agent Governance Toolkit for policy enforcement, then route every 
 - Contro1 routes the request to the right reviewer, enforces comment rules, tracks SLA/escalation, records evidence, and returns a signed callback.
 - Your runtime verifies the callback signature before resuming the protected action.
 
-MCP can help inspect and implement integration code, but production approvals must go through signed Contro1 APIs and webhooks.
+Production approvals must go through signed Contro1 APIs and webhooks.
 
 ## Files
 

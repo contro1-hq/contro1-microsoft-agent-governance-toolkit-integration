@@ -13,7 +13,7 @@ Core positioning:
 
 Security boundary:
 
-**MCP can help inspect and implement integration code, but production approvals must go through signed Contro1 APIs and webhooks.**
+**Production approvals must go through signed Contro1 APIs and webhooks.**
 
 ## Required References
 
@@ -46,7 +46,7 @@ Inspect the customer repo for:
 
 - Microsoft AGT packages, imports, wrappers, CLI usage, and policy files.
 - Policy files containing effects/actions such as `allow`, `deny`, and `require_approval`.
-- Tool-call execution boundaries: wrappers, decorators, middleware, queue workers, agent runners, MCP servers, or workflow nodes.
+- Tool-call execution boundaries: wrappers, decorators, middleware, queue workers, agent runners, or workflow nodes.
 - Existing human approval logic, callback URLs, webhooks, event queues, and retry/dedupe tables.
 - Existing request IDs, run IDs, workflow IDs, trace IDs, tenant/account IDs, and environment labels.
 - Existing secrets management for API keys and webhook signing secrets.
@@ -63,7 +63,7 @@ After discovery, explain the planned insertion point and ask before making invas
 - Include enough source metadata to identify the agent, framework, run, workflow, environment, and tool/action.
 - Resume only after a verified signed Contro1 webhook with an approved status.
 - Fail closed on denied, cancelled, timed out, expired, invalid signature, stale timestamp, duplicate callback, missing correlation, or unknown status.
-- Never resume a protected action from a browser, MCP tool response, local comment, unsigned endpoint, or polling result unless the application already has a verified secure polling path.
+- Never resume a protected action from a browser, local comment, unsigned endpoint, or polling result unless the application already has a verified secure polling path.
 - Keep existing clients backward compatible.
 
 ## Contro1 Request Mapping
