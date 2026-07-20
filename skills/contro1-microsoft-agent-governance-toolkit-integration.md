@@ -124,6 +124,19 @@ Mapping guidance:
 - `policy_trigger`: keep a short human-readable trigger string for legacy clients and timelines.
 - `approval_comment_required`: set true for high/critical risk or when the policy says reviewer justification is mandatory.
 
+Keep provenance separate inside `context`: the tool input the bridge captured directly from the AGT-evaluated call (`tool_name`, `tool_input`, `resource`) is a `machine_observed` fact; any free-text reason the agent itself supplied belongs in an `agent_reported` block. `agent_reported` text must never change `risk_level`, routing, or the AGT policy decision - it only informs the human reviewer, since a prompt-injected agent can produce a very persuasive justification. See https://contro1.com/docs/requests-api.
+
+## Six Bridge Capabilities
+
+Implement these on top of the minimal bridge above when the customer wants full coverage (see `examples/python/agt_bridge_full.py` for a worked example, and https://contro1.com/docs/microsoft-agent-governance-toolkit-integration):
+
+1. **Full verdict coverage** - map every AGT verdict, not just `require_approval`. `permit` -> audit record, `action: "agt.tool_permitted"`, `outcome: "success"`. `forbid` -> audit record, `action: "agt.tool_forbidden"`, `outcome: "blocked"`, `severity: "warning"`. `require_approval` -> the request flow above. All three share one `correlation_id` per run.
+2. **Identity bridge** - register the AGT agent DID (`did:mesh:...`) as `actor.agent_id` on every record/request, and sync the AGT trust score into `machine_observed.trust_score` and source metadata on every record.
+3. **Trust-aware quorum** - add a helper that maps trust score to `approval_policy`: `< 400` -> `{mode: "threshold", required_approvals: 2, required_roles: ["security"], separation_of_duties: true}`; `< 700` -> `{mode: "single"}`; `>= 700` -> an audit-only path (no human gate, still logged). Never let trust score turn a `forbid` into a `permit` - it only shapes how a `require_approval` is reviewed.
+4. **Auto provenance + traces** - the interceptor fills `context.machine_observed` (`agent_did`, `trust_score`, `verdict_chain`, `tool_input`) and `agent_reported` as separate blocks, and emits one `trace_id` (`trc_...`) plus a `tool_calls[]` entry per run.
+5. **Soft-forbid ask path** - when policy metadata sets `ask_human: true` on a `forbid`, create a free-text request instead (`request_type: "input"`, or shell out to `contro1 ask "<question>" --role <role> --wait --format json`). The agent resumes using the operator's answer, which arrives as `response.decision_type: "respond"` with the text in `response.value`. A `forbid` without `ask_human: true` always stays a hard stop.
+6. **Ops** - before deploying `require_approval` policies, run `contro1 requests control-map --file req.json --format json` in CI and fail the build if a required role/quorum is not satisfiable. Build `ai-registry` inventory from a Microsoft AgentMesh export (`examples/python/inventory_sync.py`), mapping AGT trust tier to EU AI Act `risk_category`, then `contro1 ai-registry import inventory.json`. Export signed evidence per agent for audits with `GET /v1/agents/:id/evidence?format=csv` (or `contro1 evidence get <request_id>` per request).
+
 ## Webhook Resume Contract
 
 Add or update a callback endpoint that:

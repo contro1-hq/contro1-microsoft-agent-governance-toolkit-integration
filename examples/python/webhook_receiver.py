@@ -47,7 +47,6 @@ def handle_contro1_callback():
     status = event.get("status")
 
     if status == "approved":
-        # Resume the protected action here.
         return {"ok": True, "action": "resume"}
 
     # Denied, cancelled, timed_out, malformed, or unknown statuses fail closed.
